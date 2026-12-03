@@ -12986,7 +12986,7 @@ class Orthanc(unittest.TestCase):
 
     def test_modify_specific_characterset_should_keep_other_characters_untouched(self):
         if not IsOrthancVersionAbove(_REMOTE, 1, 13, 1):
-            self.skipTest("SpecificCharacterSet modification can only be tested with 1.13.1+")
+            self.skipTest("SpecificCharacterSet modification can only be tested with 1.13.1 and later")
         
         # based on https://github.com/orthanc-server/orthanc-explorer-2/issues/123
         # the source is a Thaï encoded file (ISO_IR 166)
@@ -13044,7 +13044,7 @@ class Orthanc(unittest.TestCase):
 
     def test_make_sure_pn_can_hold_more_than_64_bytes(self):
         if not IsOrthancVersionAbove(_REMOTE, 1, 13, 1):
-            self.skipTest("PN max size can only be tested with 1.13.1+")
+            self.skipTest("PN max size can only be tested with 1.13.1 and later")
 
         # based on https://github.com/orthanc-server/orthanc-explorer-2/issues/123
         # ว่าที่ ร.ต. ปิยะ พงษ์ไพบูลย์ is 74 bytes, 28 characters
