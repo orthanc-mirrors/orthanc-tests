@@ -2044,6 +2044,46 @@ class Orthanc(unittest.TestCase):
             self.assertEqual(600, im.size[1])
 
 
+    def test_qido_rs_fuzzy_patient_name(self):
+        UploadInstance(ORTHANC, 'Brainix/Flair/IM-0001-0001.dcm')
+        UploadInstance(ORTHANC, 'Knee/T1/IM-0001-0001.dcm')
+
+        # no fuzzymatching, exact match, including case -> should match for 1 study
+        a = DoGet(ORTHANC, '/dicom-web/studies?PatientName=BRAINIX',
+                  headers = { 'accept' : 'application/json' })
+        self.assertEqual(1, len(a))
+
+        # no fuzzymatching, exact match, wrong case -> should not match (but, we have "CaseSensitivePN": false in the integration tests so it matches)
+        a = DoGet(ORTHANC, '/dicom-web/studies?PatientName=brainix',
+                  headers = { 'accept' : 'application/json' })
+        self.assertEqual(1, len(a))
+
+        # no fuzzymatching, 2 exact matches -> should match 2 studies
+        a = DoGet(ORTHANC, '/dicom-web/studies?PatientName=BRAINIX,KNEE',
+                  headers = { 'accept' : 'application/json' })
+        self.assertEqual(2, len(a))
+
+        # no fuzzymatching, one exact match and one partial -> should match 1 study
+        a = DoGet(ORTHANC, '/dicom-web/studies?PatientName=BRAIN,KNEE',
+                  headers = { 'accept' : 'application/json' })
+        self.assertEqual(1, len(a))
+
+        if IsPluginVersionAtLeast(ORTHANC, "dicom-web", 1, 25, 0):
+            # WITH fuzzymatching, one partial match -> should match 1 study
+            a = DoGet(ORTHANC, '/dicom-web/studies?PatientName=BRAIN&fuzzymatching=true',
+                    headers = { 'accept' : 'application/json' })
+            self.assertEqual(1, len(a))
+
+            # WITH fuzzymatching, 2 partial matches -> not supported so far !
+            self.assertRaises(Exception, lambda: DoGet(ORTHANC, '/dicom-web/studies?PatientName=brain,kne&fuzzymatching=true',
+                headers = { 'accept' : 'application/json' }))
+
+            # WITH fuzzymatching, no filter -> should match all studies
+            a = DoGet(ORTHANC, '/dicom-web/studies?PatientName&fuzzymatching=true',
+                    headers = { 'accept' : 'application/json' })
+            self.assertEqual(2, len(a))
+
+
 try:
     print('\nStarting the tests...')
     unittest.main(argv = [ sys.argv[0] ] + args.options)
