@@ -13097,3 +13097,10 @@ class Orthanc(unittest.TestCase):
         i = UploadInstance(_REMOTE, '2026-12-08-Invalid-RLE.dcm')
         if not HasGdcmPlugin(_REMOTE) or IsPluginVersionAtLeast(_REMOTE, 'gdcm', 1, 9, 0): # this was crashing Orthanc in earlier versions
             DoGet(_REMOTE, '/instances/%s/preview' % i['ID'])
+
+
+    def test_invalid_rle_2(self):
+
+        i = UploadInstance(_REMOTE, '2026-12-08-Invalid-RLE-2.dcm')
+        if not HasGdcmPlugin(_REMOTE) or IsPluginVersionAtLeast(_REMOTE, 'gdcm', 1, 9, 0): # this was crashing Orthanc in earlier versions
+            DoGet(_REMOTE, '/instances/%s/preview' % i['ID'])
