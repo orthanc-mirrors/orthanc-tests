@@ -13090,3 +13090,10 @@ class Orthanc(unittest.TestCase):
 
         # pprint.pprint(modified_study_info_2)
         self.assertEqual(u"Test^\u0e27\u0e48\u0e32\u0e17\u0e35\u0e48 \u0e23.\u0e15. \u0e1b\u0e34\u0e22\u0e30 \u0e1e\u0e07\u0e29\u0e4c\u0e44\u0e1e\u0e1a\u0e39\u0e25\u0e22\u0e4c^\u0e27\u0e48\u0e32\u0e17\u0e35\u0e48 \u0e23.\u0e15. \u0e1b\u0e34\u0e22\u0e30 \u0e1e\u0e07\u0e29\u0e4c\u0e44\u0e1e\u0e1a\u0e39\u0e25\u0e22\u0e4c^", modified_study_info_2["PatientMainDicomTags"]["PatientName"])
+
+
+    def test_invalid_rle(self):
+
+        i = UploadInstance(_REMOTE, '2026-12-08-Invalid-RLE.dcm')
+        if not HasGdcmPlugin(_REMOTE) or IsPluginVersionAtLeast(_REMOTE, 'gdcm', 1, 9, 0): # this was crashing Orthanc in earlier versions
+            DoGet(_REMOTE, '/instances/%s/preview' % i['ID'])
