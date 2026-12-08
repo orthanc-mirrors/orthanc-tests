@@ -13095,12 +13095,21 @@ class Orthanc(unittest.TestCase):
     def test_invalid_rle(self):
 
         i = UploadInstance(_REMOTE, '2026-12-08-Invalid-RLE.dcm')
-        if not HasGdcmPlugin(_REMOTE) or IsPluginVersionAtLeast(_REMOTE, 'gdcm', 1, 9, 0): # this was crashing Orthanc in earlier versions
-            DoGet(_REMOTE, '/instances/%s/preview' % i['ID'])
-
+        if IsUsingGdcmToTranscode(_REMOTE, '1.2.840.10008.1.2.5'):
+            if IsPluginVersionAtLeast(_REMOTE, 'gdcm', 1, 9, 0): # this was crashing Orthanc in earlier versions
+                print("using GDCM to test 'test_invalid_rle' ")
+                DoGet(_REMOTE, '/instances/%s/preview' % i['ID']) # make sure it does not crash
+        else:
+            print("using DCMTK to test 'test_invalid_rle' ")
+            DoGet(_REMOTE, '/instances/%s/preview' % i['ID']) # make sure it does not crash
 
     def test_invalid_rle_2(self):
 
         i = UploadInstance(_REMOTE, '2026-12-08-Invalid-RLE-2.dcm')
-        if not HasGdcmPlugin(_REMOTE) or IsPluginVersionAtLeast(_REMOTE, 'gdcm', 1, 9, 0): # this was crashing Orthanc in earlier versions
-            DoGet(_REMOTE, '/instances/%s/preview' % i['ID'])
+        if IsUsingGdcmToTranscode(_REMOTE, '1.2.840.10008.1.2.5'):
+            if IsPluginVersionAtLeast(_REMOTE, 'gdcm', 1, 9, 0): # this was crashing Orthanc in earlier versions
+                print("using GDCM to test 'test_invalid_rle_2' ")
+                self.assertRaises(Exception, lambda: DoGet(_REMOTE, '/instances/%s/preview' % i['ID']))
+        else:
+            print("using DCMTK to test 'test_invalid_rle_2' ")
+            self.assertRaises(Exception, lambda: DoGet(_REMOTE, '/instances/%s/preview' % i['ID']))

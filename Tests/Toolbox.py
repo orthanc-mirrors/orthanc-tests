@@ -479,6 +479,20 @@ def HasGdcmPlugin(orthanc):
     plugins = DoGet(orthanc, '/plugins')
     return ('gdcm' in plugins)
 
+def IsUsingGdcmToTranscode(orthanc, transferSyntax):
+    if IsOrthancVersionAbove(orthanc, 1, 13, 2):
+        orthancSystem = DoGet(orthanc, '/system')
+        gdcmIsAfter = 'BuiltinDecoderTranscoderOrder' not in orthancSystem or orthancSystem['BuiltinDecoderTranscoderOrder'] == 'After' 
+    else:
+        return False  # unable to tell
+
+    if HasGdcmPlugin(orthanc):
+        if IsPluginVersionAtLeast(orthanc, 'gdcm', 1, 9, 0): # the plugins/gdcm/config route was introduced in this version
+            gdcmConfig = DoGet(orthanc, '/plugins/gdcm/config')
+            return gdcmIsAfter and not gdcmConfig['RestrictTransferSyntaxes'] or transferSyntax in gdcmConfig['EnabledTransferSyntaxes']
+
+    return False
+
 def HasPostgresIndexPlugin(orthanc):
     plugins = DoGet(orthanc, '/plugins')
     return ('postgresql-index' in plugins)
