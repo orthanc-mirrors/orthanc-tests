@@ -13093,7 +13093,7 @@ class Orthanc(unittest.TestCase):
 
 
     def test_invalid_rle(self):
-        if IsOrthancVersionAbove(_REMOTE, 1, 13, 2):
+        if not IsOrthancVersionAbove(_REMOTE, 1, 13, 2):
             self.skipTest('Skipping because we are not able to tell if GDCM is being used or not')
 
         i = UploadInstance(_REMOTE, '2026-12-08-Invalid-RLE.dcm')
@@ -13106,7 +13106,7 @@ class Orthanc(unittest.TestCase):
             DoGet(_REMOTE, '/instances/%s/preview' % i['ID']) # make sure it does not crash
 
     def test_invalid_rle_2(self):
-        if IsOrthancVersionAbove(_REMOTE, 1, 13, 2):
+        if not IsOrthancVersionAbove(_REMOTE, 1, 13, 2):
             self.skipTest('Skipping because we are not able to tell if GDCM is being used or not')
 
         i = UploadInstance(_REMOTE, '2026-12-08-Invalid-RLE-2.dcm')
